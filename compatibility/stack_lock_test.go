@@ -16,9 +16,9 @@ import (
 )
 
 const (
-	wantReleaseID             = "idena-mainnet-legacy-compat-2026.12.15-rc69"
-	wantNodeCommit            = "764830f238a99900c0551f288d290e559f7ff714"
-	wantRuntimeCommit         = "764830f238a99900c0551f288d290e559f7ff714"
+	wantReleaseID             = "idena-mainnet-legacy-compat-2026.12.15-rc70"
+	wantNodeCommit            = "d65b479e027dd43235bd35b596a54415c257356f"
+	wantRuntimeCommit         = "d65b479e027dd43235bd35b596a54415c257356f"
 	wantBindingCommit         = "8772e6200afe6e0c670b945f275c10ced48bdbe2"
 	wantGossipProtocol        = "/idena/gossip/1.1.0"
 	wantMainnetNetwork uint32 = 1
