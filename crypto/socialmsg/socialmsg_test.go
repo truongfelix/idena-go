@@ -123,7 +123,7 @@ func TestOpenKeyRefusesBrokenMessages(t *testing.T) {
 }
 
 func TestOpenKeyRefusesTwoKeysForOneReader(t *testing.T) {
-	// A message to oneself whose two entries wrap two different message keys, the commitment matching the first.
+	// A message to oneself whose two entries wrap two different message keys.
 	me := keys(t, 1)[0]
 	other := make([]byte, messageKeyBytes)
 	other[0] = 1
@@ -143,7 +143,8 @@ func TestOpenKeyRefusesTwoKeysForOneReader(t *testing.T) {
 		gcm, _ := cipher.NewGCM(block)
 		content = append(content, gcm.Seal(nil, make([]byte, nonceBytes), messageKey, nil)...)
 	}
-	content = append(content, derive(make([]byte, messageKeyBytes), label("key commitment"), commitmentBytes)...)
+	// The commitment matches the last entry's key: only the two-key check can refuse the message.
+	content = append(content, derive(other, label("key commitment"), commitmentBytes)...)
 	content = append(content, make([]byte, nonceBytes+40)...)
 	_, _, err = OpenKey(me, content)
 	require.ErrorIs(t, err, ErrNotForReader)
