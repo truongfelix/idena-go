@@ -9,6 +9,7 @@ import (
 	"github.com/idena-network/idena-go/crypto"
 	"github.com/idena-network/idena-go/crypto/ecies"
 	"github.com/idena-network/idena-go/crypto/eciesjs"
+	"github.com/idena-network/idena-go/crypto/socialmsg"
 	"github.com/idena-network/idena-go/crypto/vrf/p256"
 	"os"
 )
@@ -90,6 +91,12 @@ func (s *SecStore) ExportKey(password string) (string, error) {
 func (s *SecStore) DecryptSocialMessage(payload []byte) ([]byte, error) {
 	sec, _ := crypto.ToECDSA(s.buffer.Bytes())
 	return eciesjs.Decrypt(sec, payload)
+}
+
+// OpenSocialMessageKey opens the message key of an idena.social v7 private message (socialmsg) for the node's key.
+func (s *SecStore) OpenSocialMessageKey(content []byte) ([]byte, []int, error) {
+	sec, _ := crypto.ToECDSA(s.buffer.Bytes())
+	return socialmsg.OpenKey(sec, content)
 }
 
 func (s *SecStore) DecryptMessage(data []byte) ([]byte, error) {

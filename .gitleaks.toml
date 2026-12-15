@@ -29,5 +29,12 @@ regexes = [
 ]
 
 [[allowlists]]
+description = "Message keys of the idena.social test messages (crypto/socialmsg/testdata/website-vectors.json)"
+regexTarget = "match"
+regexes = [
+  '''websiteMessageKey":\s*"[0-9a-f]{64}"''',
+]
+
+[[allowlists]]
 description = "The VRF test vector PEM key of 2018, in history only"
 commits = ["23fe07dda2dac0d10e4d7f7d27ba2a19295606aa"]

@@ -101,6 +101,31 @@ func (api *SocialApi) Decrypt(args SocialDecryptArgs) (*SocialDecrypted, error) 
 	return result, nil
 }
 
+type SocialMessageKeyArgs struct {
+	// A message's content in the format of contract v7 (the second argument of sendMessage), private or clear kind.
+	Content hexutil.Bytes `json:"content"`
+}
+
+type SocialMessageKey struct {
+	// The message key: the app derives the content key from it and opens the body.
+	MessageKey hexutil.Bytes `json:"messageKey"`
+	// The entries the node's key opened, from 0: the app checks that they are the node's places in the participants.
+	Entries []int `json:"entries"`
+}
+
+// MessageKey opens the message key of an idena.social v7 private or clear message with the node's key, which stays
+// in the node; null when the message is not for it, or not in that format.
+func (api *SocialApi) MessageKey(args SocialMessageKeyArgs) (*SocialMessageKey, error) {
+	if len(args.Content) > maxSocialMessage {
+		return nil, fmt.Errorf("content larger than %d bytes", maxSocialMessage)
+	}
+	key, entries, err := api.baseApi.secStore.OpenSocialMessageKey(args.Content)
+	if err != nil {
+		return nil, nil
+	}
+	return &SocialMessageKey{MessageKey: key, Entries: entries}, nil
+}
+
 func parseSocialPublicKey(raw []byte) (*ecdsa.PublicKey, error) {
 	switch len(raw) {
 	case 65:

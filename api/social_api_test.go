@@ -6,6 +6,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"os"
+	"strings"
 	"testing"
 
 	"github.com/idena-network/idena-go/common/hexutil"
@@ -78,4 +79,36 @@ func TestSocialDecryptReadsAnEciesjsMessage(t *testing.T) {
 	none, err := api.Decrypt(SocialDecryptArgs{Parts: []string{vectors[1].Payload}})
 	require.NoError(t, err)
 	require.Nil(t, none, "no part for the node's key")
+}
+
+// The website's private message to the node's key (crypto/socialmsg/testdata): the node's key opens its message key,
+// and a message for another key gives null, not an error.
+func TestSocialMessageKeyOpensTheNodesEntry(t *testing.T) {
+	raw, err := os.ReadFile("../crypto/socialmsg/testdata/website-vectors.json")
+	require.NoError(t, err)
+	var vectors []struct {
+		Content    string   `json:"content"`
+		MessageKey string   `json:"websiteMessageKey"`
+		Readers    []string `json:"readers"`
+		Entries    [][]int  `json:"entries"`
+		Outsider   string   `json:"outsider"`
+	}
+	require.NoError(t, json.Unmarshal(raw, &vectors))
+	require.NotEmpty(t, vectors)
+	v := vectors[0]
+	content, err := hex.DecodeString(strings.TrimPrefix(v.Content, "0x"))
+	require.NoError(t, err)
+
+	got, err := socialApiWithKey(t, v.Readers[1]).MessageKey(SocialMessageKeyArgs{Content: content})
+	require.NoError(t, err)
+	require.NotNil(t, got)
+	require.Equal(t, v.MessageKey, hex.EncodeToString(got.MessageKey))
+	require.Equal(t, v.Entries[1], got.Entries)
+
+	got, err = socialApiWithKey(t, v.Outsider).MessageKey(SocialMessageKeyArgs{Content: content})
+	require.NoError(t, err)
+	require.Nil(t, got)
+
+	_, err = socialApiWithKey(t, v.Outsider).MessageKey(SocialMessageKeyArgs{Content: make([]byte, maxSocialMessage+1)})
+	require.Error(t, err)
 }
